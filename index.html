@@ -176,13 +176,16 @@ input,select,textarea{font-family:inherit;font-size:inherit}
   border-right:3px solid var(--blue);transition:width .16s ease-out}
 .track.hit .fill{background:var(--amber-c);border-right-color:var(--amber)}
 .track .tgt{position:absolute;top:6px;bottom:6px;width:2px;background:var(--amber);border-radius:2px}
-.track .tgt::after{content:attr(data-l);position:absolute;top:50%;transform:translateY(-50%);left:6px;
-  font-family:var(--mono);font-size:10px;font-weight:600;color:var(--amber-on);white-space:nowrap}
-.track .lo,.track .hi{position:absolute;top:50%;transform:translateY(-50%);font-family:var(--mono);
-  font-size:10px;color:var(--txt-3)}
-.track .lo{left:11px} .track .hi{right:11px}
+/* Range and target numbers sit under the bar, not in it, so they can never
+   collide with the live rep count or with each other at the edges. */
+.tscale{position:relative;height:14px;margin:3px 12px 0;font-family:var(--mono);font-size:10px;
+  color:var(--txt-3);line-height:14px}
+.tscale span{position:absolute;top:0;white-space:nowrap;transform:translateX(-50%)}
+.tscale span.l{transform:none} .tscale span.r{transform:translateX(-100%)}
+.tscale .t{color:var(--amber-on);font-weight:600}
 .track .val{position:absolute;right:12px;top:50%;transform:translateY(-50%);font-family:var(--mono);
-  font-size:13px;font-weight:600;color:var(--txt)}
+  font-size:13px;font-weight:600;color:var(--txt);z-index:1;
+  text-shadow:0 0 3px var(--surface-2),0 0 3px var(--surface-2),0 0 3px var(--surface-2)}
 /* Past-failure count. Appears only once a technique is picked, and reads as
    an addendum to the reps above rather than a second rep field. */
 .ext{margin-top:10px;padding:11px 13px;border-radius:12px;background:var(--amber-c)}
@@ -2054,8 +2057,16 @@ function card(d, id, i){
 
   var st = entryFor(id);
   var reps = Number(st.reps) || 0, wt = Number(st.weight) || 0;
-  var span = (Math.max(hi, reps) - lo) || 1;
-  var pctOf = function(v){ return Math.max(0, Math.min(100, (v - lo) / span * 100)); };
+  /* The bar starts at the target when the target sits below the range (a
+     heavier load than the range was set for), so its marker gets a spot of
+     its own instead of being clamped onto the range minimum. */
+  var barLo = (!plain && t && t.reps > 0 && t.reps < lo) ? t.reps : lo;
+  var span = (Math.max(hi, reps) - barLo) || 1;
+  var pctOf = function(v){ return Math.max(0, Math.min(100, (v - barLo) / span * 100)); };
+  var scaleMark = function(v, cls){
+    var p = pctOf(v), side = p < 6 ? ' l' : p > 94 ? ' r' : '';
+    return '<span class="'+cls+side+'" style="left:'+p+'%">'+v+'</span>';
+  };
   /* "Top of range" is a progression signal. A set prescribed to stop short has
      no top to reach, so it never lights up. */
   var atTop = !plain && reps >= hi;
@@ -2149,8 +2160,12 @@ function card(d, id, i){
               +(t.weight === null ? (t.bwEx ? t.reps+' reps' : 'your call') : setText(e, t.reps, t.weight))+'</div>')
           + '<div class="track'+(atTop ? ' hit' : '')+'">'
           + '<div class="fill" style="width:'+pctOf(reps)+'%"></div>'
-          + '<div class="tgt" style="left:'+pctOf(t.reps)+'%" data-l="'+t.reps+'"></div>'
-          + '<span class="lo">'+lo+'</span><span class="hi">'+hi+'</span><span class="val">'+reps+' reps</span></div>'
+          + '<div class="tgt" style="left:clamp(10px,'+pctOf(t.reps)+'%,calc(100% - 12px))"></div>'
+          + '<span class="val">'+reps+' reps</span></div>'
+          + '<div class="tscale">'
+          + (t.reps !== lo ? scaleMark(lo, 'lo') : '')
+          + (t.reps !== hi ? scaleMark(hi, 'hi') : '')
+          + scaleMark(t.reps, 't') + '</div>'
         : '<div class="targline">'+lo+' reps'
           + (st.role === "working" ? ' at '+st.weight+suffix(e)+' &middot; 10% up on set 1' : '')
           + ' &middot; not to failure</div>')
