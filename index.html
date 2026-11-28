@@ -1306,8 +1306,31 @@ function activeRR(id, setNum){
     var sd = sets[Math.min(setNum || 0, sets.length - 1)];
     if(sd && sd.rr) return sd.rr;
   }
+  /* Outside a session (Records, export, the Today preview) use the range the
+     program will give this exercise next: the workout on deck first, then the
+     rest of the rotation in order, each at the cycle it will run at. Only an
+     exercise no slot pins down falls back to the library value. */
+  if(!d){ var planned = plannedRR(id, setNum); if(planned) return planned; }
   var e = exOf(id);
   return e ? e.rr : "1-1";
+}
+function plannedRR(id, setNum){
+  var inst = S.instances && S.instances[S.active];
+  if(!inst || !inst.program) return null;
+  var rot = rotation(), first = pick || nextWorkout().code, start = rot.indexOf(first);
+  var order = start < 0 ? [first].concat(rot) : rot.slice(start).concat(rot.slice(0, start));
+  for(var i = 0; i < order.length; i++){
+    var day = inst.program[order[i]]; if(!day) continue;
+    var cyc = cyclesOf(order[i]);
+    for(var j = 0; j < day.list.length; j++){
+      var it = day.list[j];
+      if(slotIds(it).indexOf(id) < 0) continue;
+      var sets = normalizeSlot(it, cyc).sets, sd = sets[Math.min(setNum || 0, sets.length - 1)];
+      var rr = sd && (sd.rrAlt ? sd.rrAlt[cyc % sd.rrAlt.length] : sd.rr);
+      if(rr) return rr;
+    }
+  }
+  return null;
 }
 function activeRange(id, setNum){ return range({rr: activeRR(id, setNum)}); }
 function e1rm(reps, w, mult){ return Math.round(w * mult * (1 + reps/30)); }
