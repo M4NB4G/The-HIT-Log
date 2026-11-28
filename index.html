@@ -1527,11 +1527,16 @@ function endedClean(set){
       {draft:k}   - everything saved, plus the draft sets before index k
       null        - everything saved plus the whole draft
     bestFor() is the plain "everything saved, ignore the draft" reading, and
-    it is what drives the next target. */
-function bestAt(id, at){
+    it is what drives the next target.
+    `floor` is the rep minimum a set needs to count. A heavy set below the
+    bottom of the range being trained is not a record for that range, even if
+    it qualified under an older, lower range, so it is skipped here and stays
+    in History only. Omitted or 0 means every set counts. */
+function bestAt(id, at, floor){
   var e = exOf(id); if(!e) return null;
   var best = null;
   function better(r, w, e1, date, seeded){
+    if(floor && r < floor) return;
     var ew = w * e.mult, bw = best ? best.weight * e.mult : -1;
     if(!best || ew > bw || (ew === bw && r > best.reps))
       best = {reps:r, weight:w, e1:e1, date:date, seeded:seeded};
@@ -1560,7 +1565,7 @@ function bestAt(id, at){
   }
   return best;
 }
-function bestFor(id){ return bestAt(id, {s:S.sessions.length, x:0}); }
+function bestFor(id){ return bestAt(id, {s:S.sessions.length, x:0}, activeRange(id, 0)[0]); }
 /** Did this set raise the ceiling?
     Two ways in, and they are the two the log already recognises: a heavier
     load carried to at least the bottom of the range - the weight itself now
@@ -1574,7 +1579,7 @@ function isPR(id, set, at, lo){
   if(!set || set.scheme === "submax" || !endedClean(set)) return false;
   if(set.role && set.role !== "top") return false;
   var e = exOf(id); if(!e) return false;
-  var best = bestAt(id, at);
+  var best = bestAt(id, at, lo);
   if(!best) return set.reps >= lo;
   var nw = set.weight * e.mult, bw = best.weight * e.mult;
   if(nw > bw) return set.reps >= lo;
