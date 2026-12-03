@@ -3,7 +3,9 @@
 <head>
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
-<meta name="theme-color" content="#F8F9FA">
+<meta name="theme-color" content="#F8F9FA" media="(prefers-color-scheme: light)">
+<meta name="theme-color" content="#202124" media="(prefers-color-scheme: dark)">
+<meta name="color-scheme" content="light dark">
 <link rel="manifest" href="manifest.json">
 <link rel="icon" href="favicon.png" sizes="32x32" type="image/png">
 <link rel="apple-touch-icon" href="apple-touch-icon.png">
@@ -16,13 +18,15 @@
   /* Google surface ramp */
   --bg:#F8F9FA; --surface:#FFFFFF; --surface-2:#F1F3F4; --surface-3:#E8EAED;
   --outline:#DADCE0; --outline-soft:#E8EAED;
-  --txt:#202124; --txt-2:#5F6368; --txt-3:#80868B;
+  /* txt-3 was #80868B, 3.3-3.7:1 on the surfaces - under the 4.5:1 minimum
+     for small text. #686D72 clears it on every surface that carries text. */
+  --txt:#202124; --txt-2:#5F6368; --txt-3:#686D72;
 
   /* Google accents + tonal containers */
   --blue:#1967D2;  --blue-c:#E8F0FE;  --blue-on:#174EA6;
   --green:#188038; --green-c:#E6F4EA; --green-on:#0D652D;
   --red:#D93025;   --red-c:#FCE8E6;   --red-on:#A50E0E;
-  --amber:#E37400; --amber-btn:#B06000; --amber-c:#FEF7E0; --amber-on:#B06000;
+  --amber:#E37400; --amber-btn:#B06000; --amber-c:#FEF7E0; --amber-on:#9A5400;
 
   --accent:var(--blue); --accent-c:var(--blue-c); --accent-on:var(--blue-on);
 
@@ -31,6 +35,31 @@
   --e1:0 1px 2px rgba(60,64,67,.20), 0 1px 3px 1px rgba(60,64,67,.10);
   --e2:0 1px 2px rgba(60,64,67,.20), 0 2px 6px 2px rgba(60,64,67,.10);
   --tap:56px; --r:16px;
+  /* Text on a filled accent button. White in light; dark in dark, where the
+     accents turn pale and white text on them would not read. */
+  --on-accent:#fff;
+  --toast-bg:#323232; --toast-txt:#fff;
+  color-scheme:light;
+}
+/* Dark theme follows the phone's setting. Only the tokens change; every rule
+   below reads them. Google's dark surface ramp and tonal accents. */
+@media (prefers-color-scheme: dark){
+  :root{
+    --bg:#202124; --surface:#292A2D; --surface-2:#35363A; --surface-3:#3C4043;
+    --outline:#5F6368; --outline-soft:#3C4043;
+    --txt:#E8EAED; --txt-2:#BDC1C6; --txt-3:#9AA0A6;
+    --blue:#8AB4F8;  --blue-c:#25344D;  --blue-on:#D2E3FC;
+    --green:#81C995; --green-c:#203A2A; --green-on:#CEEAD6;
+    --red:#F28B82;   --red-c:#4A2724;   --red-on:#FAD2CF;
+    --amber:#FCAD70; --amber-btn:#FCAD70; --amber-c:#3D2E17; --amber-on:#FDD9B5;
+    --e1:0 1px 2px rgba(0,0,0,.5), 0 1px 3px 1px rgba(0,0,0,.25);
+    --e2:0 1px 2px rgba(0,0,0,.5), 0 2px 6px 2px rgba(0,0,0,.3);
+    --on-accent:#202124;
+    --toast-bg:#E8EAED; --toast-txt:#202124;
+    color-scheme:dark;
+  }
+  .rbar button{border-color:rgba(0,0,0,.3)}
+  .rbar button:active{background:rgba(0,0,0,.12)}
 }
 *{box-sizing:border-box;-webkit-tap-highlight-color:transparent}
 html,body{margin:0;padding:0}
@@ -67,7 +96,7 @@ input,select,textarea{font-family:inherit;font-size:inherit}
 .seg button .f{font-size:10px;line-height:1.2;color:var(--txt-3);text-align:center;max-width:100%;
   display:-webkit-box;-webkit-line-clamp:2;-webkit-box-orient:vertical;overflow:hidden;overflow-wrap:anywhere}
 .seg button[aria-pressed="true"]{background:var(--accent-c);color:var(--accent-on)}
-.seg button[aria-pressed="true"] .f{color:var(--accent-on);opacity:.8}
+.seg button[aria-pressed="true"] .f{color:var(--accent-on)}
 
 /* Session-clock readout under the hero. Reads the same way as the chips -
    inside the window is green - against the between-sessions window instead
@@ -88,7 +117,7 @@ input,select,textarea{font-family:inherit;font-size:inherit}
 .hero .meta{font-size:13px;color:var(--txt-2);margin-top:3px}
 .hero .eyebrow{font-size:11px;font-weight:600;letter-spacing:.06em;text-transform:uppercase;color:var(--txt-3);margin-bottom:12px}
 .btn-start{display:block;width:100%;margin-top:18px;min-height:50px;border-radius:100px;
-  background:var(--accent);color:#fff;font-weight:500;font-size:15px;box-shadow:var(--e1)}
+  background:var(--accent);color:var(--on-accent);font-weight:500;font-size:15px;box-shadow:var(--e1)}
 .btn-start:active{filter:brightness(.92)}
 .btn-start.resume{background:var(--amber-btn)}
 
@@ -116,7 +145,7 @@ input,select,textarea{font-family:inherit;font-size:inherit}
 .chead{display:flex;align-items:center;gap:14px;padding:14px 16px;width:100%;text-align:left;min-height:var(--tap)}
 .rtile{width:40px;height:40px;flex:0 0 40px;border-radius:10px;background:var(--surface-2);color:var(--txt-2);
   display:flex;align-items:center;justify-content:center;font-family:var(--mono);font-size:14px;font-weight:500}
-.card.open .rtile{background:var(--accent-c);color:var(--accent)}
+.card.open .rtile{background:var(--accent-c);color:var(--accent-on)}
 .card.done .rtile{background:var(--green-c);color:var(--green-on)}
 .card.part .rtile{background:var(--amber-c);color:var(--amber-on)}
 .cname{flex:1;min-width:0}
@@ -143,7 +172,8 @@ input,select,textarea{font-family:inherit;font-size:inherit}
 .badge.ok{background:var(--green-c);color:var(--green-on)}
 /* A personal best. Filled gold rather than another tonal chip: TOP and DONE
    report a state, this one reports something that happened. */
-.badge.pr{background:linear-gradient(135deg,#F9AB00,#E37400);color:#fff;
+/* Dark text: white on this gold was 1.9-3.1:1. */
+.badge.pr{background:linear-gradient(135deg,#F9AB00,#E37400);color:#202124;
   box-shadow:0 1px 5px rgba(227,116,0,.45)}
 
 .cbody{border-top:1px solid var(--outline-soft);padding:16px}
@@ -154,8 +184,9 @@ input,select,textarea{font-family:inherit;font-size:inherit}
 .lastline b{color:var(--txt);font-family:var(--mono);font-weight:500}
 /* A set already logged this session. The two controls are what makes a
    mistyped set fixable without throwing the whole workout away. */
-.lastline.logged{align-items:center;gap:8px;min-height:34px;margin-bottom:1px}
-.lastline .acts{display:flex;gap:6px;flex:0 0 auto}
+/* 44px, the height of the ✎/× touch rings, so stacked rows never overlap. */
+.lastline.logged{align-items:center;gap:8px;min-height:44px;margin-bottom:1px}
+.lastline .acts{display:flex;gap:14px;flex:0 0 auto}
 .sx{width:30px;height:30px;flex:0 0 30px;border-radius:50%;border:1px solid var(--outline);
   background:var(--surface);color:var(--txt-2);font-size:14px;line-height:1;display:flex;
   align-items:center;justify-content:center;padding:0}
@@ -165,7 +196,7 @@ input,select,textarea{font-family:inherit;font-size:inherit}
   margin:0 -6px 1px;color:var(--blue-on)}
 /* Inline PR mark on a set line - the card badge's gold, sized to sit in a
    line of text. */
-.prm{display:inline-block;background:linear-gradient(135deg,#F9AB00,#E37400);color:#fff;
+.prm{display:inline-block;background:linear-gradient(135deg,#F9AB00,#E37400);color:#202124;
   font-size:9px;font-weight:700;letter-spacing:.05em;padding:2px 6px;border-radius:100px;
   vertical-align:1px;font-family:var(--sans)}
 .targline{font-family:var(--mono);font-size:17px;font-weight:500;color:var(--blue);margin-bottom:12px}
@@ -191,13 +222,13 @@ input,select,textarea{font-family:inherit;font-size:inherit}
 .ext{margin-top:10px;padding:11px 13px;border-radius:12px;background:var(--amber-c)}
 .ext .lbl{font-size:11px;font-weight:600;letter-spacing:.04em;text-transform:uppercase;color:var(--amber-on)}
 .ext .ctl{display:flex;align-items:center;gap:8px;margin-top:7px}
-.ext .ctl button{width:34px;height:34px;flex:0 0 34px;border-radius:50%;background:var(--surface);
+.ext .ctl button{width:44px;height:44px;flex:0 0 44px;border-radius:50%;background:var(--surface);
   color:var(--amber-on);font-size:19px;line-height:1;box-shadow:var(--e1)}
 .ext .ctl input{width:56px;flex:0 0 56px;background:transparent;border:none;text-align:center;
   font-family:var(--mono);font-size:22px;font-weight:600;color:var(--amber-on);padding:0}
 .ext .ctl input:focus{outline:none}
-.ext .u{font-size:12px;color:var(--amber-on);opacity:.85}
-.ext .hint{font-size:11px;line-height:1.45;color:var(--amber-on);opacity:.8;margin-top:7px}
+.ext .u{font-size:12px;color:var(--amber-on)}
+.ext .hint{font-size:11px;line-height:1.45;color:var(--amber-on);margin-top:7px}
 
 .cap{font-size:12px;color:var(--txt-2);margin-top:8px;min-height:32px;line-height:1.4}
 .cap.good{color:var(--green-on)} .cap.top{color:var(--amber-on);font-weight:500}
@@ -213,30 +244,33 @@ input,select,textarea{font-family:inherit;font-size:inherit}
 .st{background:var(--surface-2);border-radius:14px;padding:10px 8px}
 .st .lbl{font-size:11px;font-weight:500;color:var(--txt-2);text-align:center}
 .st .ctl{display:flex;align-items:center;gap:2px;margin-top:6px}
-.st button{width:36px;height:36px;flex:0 0 36px;border-radius:50%;background:var(--surface);
+/* 44px: the controls touched on every set, often with chalky or shaky hands. */
+.st button{width:44px;height:44px;flex:0 0 44px;border-radius:50%;background:var(--surface);
   color:var(--blue);font-size:20px;line-height:1;box-shadow:var(--e1)}
 .st button:active{background:var(--blue-c)}
 /* width:0 with flex-grow, not width:100%: it lets the field claim the space
    left between the buttons while contributing nothing to min-content. */
 .st input{flex:1 1 0;width:0;min-width:0;background:transparent;border:none;text-align:center;
   font-family:var(--mono);font-size:clamp(18px,5.4vw,24px);font-weight:500;
-  letter-spacing:-.5px;color:var(--txt);padding:0}
+  letter-spacing:-.5px;color:var(--txt);padding:0;min-height:44px}
 .st input:focus{outline:none;color:var(--blue)}
+/* Six characters ("1002.5") do not fit beside 44px steppers at full size. */
+.st input.long{font-size:16px;letter-spacing:-.8px}
 .unit{font-size:11px;color:var(--txt-3);text-align:center;margin-top:4px;min-height:14px}
 
 .fail-row{display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:6px;margin-top:12px}
-.fail-row button{min-height:36px;border-radius:100px;border:1px solid var(--outline);
+.fail-row button{min-height:44px;border-radius:100px;border:1px solid var(--outline);
   font-size:11px;color:var(--txt-2);background:var(--surface)}
 .fail-row button[aria-pressed="true"]{border-color:var(--green);background:var(--green-c);color:var(--green-on);font-weight:500}
 .note-in{width:100%;margin-top:12px;background:var(--surface-2);border:1px solid transparent;
   border-radius:12px;padding:12px;color:var(--txt);font-size:14px;resize:none}
 .note-in:focus{outline:none;border-color:var(--blue);background:var(--surface)}
 .btn-log{width:100%;margin-top:14px;min-height:50px;border-radius:100px;background:var(--blue);
-  color:#fff;font-weight:500;font-size:15px;box-shadow:var(--e1)}
+  color:var(--on-accent);font-weight:500;font-size:15px;box-shadow:var(--e1)}
 .btn-log:active{filter:brightness(.92)}
 .btn-log.top{background:var(--amber-btn)}
 .mini-row{display:flex;gap:8px;margin-top:10px}
-.mini{flex:1;min-height:40px;border-radius:100px;border:1px solid var(--outline);background:var(--surface);
+.mini{flex:1;min-height:44px;border-radius:100px;border:1px solid var(--outline);background:var(--surface);
   font-size:12px;color:var(--blue)}
 .mini:active{background:var(--blue-c)}
 .mini.warn{color:var(--red)} .mini.warn:active{background:var(--red-c)}
@@ -249,17 +283,19 @@ input,select,textarea{font-family:inherit;font-size:inherit}
    re-render and follows you between tabs while it counts down. */
 .rbar{position:fixed;left:12px;right:12px;bottom:calc(84px + env(safe-area-inset-bottom));z-index:40;
   display:flex;align-items:center;gap:10px;padding:10px 12px;border-radius:100px;
-  background:var(--txt);color:#fff;box-shadow:var(--e2)}
+  background:var(--txt);color:var(--on-accent);box-shadow:var(--e2)}
 .rbar[hidden]{display:none}
 .rbar .rt{font-family:var(--mono);font-size:20px;font-weight:600;letter-spacing:-.5px;
   flex:0 0 62px;text-align:center}
 .rbar .rl{flex:1;min-width:0;font-size:12px;opacity:.78}
-.rbar button{min-height:36px;padding:0 13px;border-radius:100px;font-size:12px;font-weight:500;
-  color:#fff;border:1px solid rgba(255,255,255,.34);flex:0 0 auto}
+.rbar button{min-height:44px;padding:0 13px;border-radius:100px;font-size:12px;font-weight:500;
+  color:inherit;border:1px solid rgba(255,255,255,.34);flex:0 0 auto}
 .rbar button:active{background:rgba(255,255,255,.18)}
 /* Rest is up. A held colour change, not a flash, so a glance from the rack
    still answers the question a minute after the alarm was missed. */
 .rbar.done{background:var(--green)}
+/* Full strength once rest is up: at .78 the 12px label was 3.7:1 on green. */
+.rbar.done .rl{opacity:1}
 body.resting{padding-bottom:calc(146px + env(safe-area-inset-bottom))}
 
 /* Rest-timer settings, Program tab. */
@@ -276,12 +312,12 @@ body.resting{padding-bottom:calc(146px + env(safe-area-inset-bottom))}
 .tset{background:var(--surface-2);border-radius:14px;padding:10px 8px;margin-top:6px}
 .tset .lbl{font-size:11px;font-weight:500;color:var(--txt-2);text-align:center}
 .tset .ctl{display:flex;align-items:center;justify-content:center;gap:14px;margin-top:6px}
-.tset .ctl button{width:38px;height:38px;flex:0 0 38px;border-radius:50%;background:var(--surface);
+.tset .ctl button{width:44px;height:44px;flex:0 0 44px;border-radius:50%;background:var(--surface);
   color:var(--blue);font-size:20px;line-height:1;box-shadow:var(--e1)}
 .tset .tv{font-family:var(--mono);font-size:26px;font-weight:500;letter-spacing:-1px;
   min-width:92px;text-align:center}
 .tpre{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:6px;margin:8px 0 12px}
-.tpre button{min-height:36px;border-radius:100px;border:1px solid var(--outline);background:var(--surface);
+.tpre button{min-height:44px;border-radius:100px;border:1px solid var(--outline);background:var(--surface);
   font-family:var(--mono);font-size:12px;color:var(--txt-2)}
 .tpre button.on{border-color:var(--blue);background:var(--blue-c);color:var(--blue);font-weight:600}
 .tnote{font-size:11.5px;line-height:1.5;color:var(--txt-3);margin:0}
@@ -305,17 +341,30 @@ body.resting{padding-bottom:calc(146px + env(safe-area-inset-bottom))}
   justify-content:center;font-weight:700;font-size:16px}
 /* wl colors applied inline via wlStyle() */
 .sess .sd{flex:1}
-.sess .sd .dt{font-size:15px;font-weight:500}
-.sess .sd .mm{font-size:12px;color:var(--txt-2);margin-top:2px}
+/* Spans, so they need display:block to stack - inline they ran together
+   as "Dec 2Chest & Back". */
+.sess .sd .dt{display:block;font-size:15px;font-weight:500}
+.sess .sd .mm{display:block;font-size:12px;color:var(--txt-2);margin-top:2px}
 .sess .body{border-top:1px solid var(--outline-soft);padding:6px 16px 14px}
 .set{display:flex;align-items:baseline;gap:10px;padding:9px 0;border-bottom:1px solid var(--outline-soft);font-size:14px}
 .set:last-child{border-bottom:none}
 .set .sn{flex:1;min-width:0}
 .set .sv{font-family:var(--mono);font-size:13px;color:var(--txt-2);white-space:nowrap}
-.set .se{font-family:var(--mono);font-size:12px;color:var(--txt-3);width:46px;text-align:right}
+/* A minimum, not a fixed width: "partials" and "rest-pause" are wider than
+   46px and ran into the edit button. */
+.set .se{font-family:var(--mono);font-size:12px;color:var(--txt-3);min-width:46px;flex:0 0 auto;white-space:nowrap;text-align:right}
 /* Submaximal by prescription - a statement of fact, not a shortfall. */
-.set .se.sub{width:56px;font-size:11px;color:var(--blue)}
+.set .se.sub{min-width:56px;font-size:11px;color:var(--blue)}
 .set-note{font-size:12px;color:var(--txt-3);padding:0 0 9px;font-style:italic}
+/* Notes from earlier sessions of this exercise, on the log card. Collapsed
+   by default so the card stays the same length until asked. */
+.pnotes{margin:6px 0 4px}
+.pnotes-h{background:none;border:0;padding:0 12px 0 0;min-height:44px;font:inherit;font-size:12px;
+  color:var(--blue);cursor:pointer;display:block}
+.pnote{font-size:12px;line-height:1.45;color:var(--txt-2);padding:5px 0;
+  border-top:1px solid var(--outline)}
+.pnote .pm{font-family:var(--mono);font-size:11px;color:var(--txt-3);display:block}
+.pnote q{font-style:italic;quotes:none}
 /* Correcting a saved set. The log card's own controls, dropped into the
    history row, so a number entered wrong six sessions ago is still fixable. */
 .set .sx{align-self:center}
@@ -403,9 +452,9 @@ body.resting{padding-bottom:calc(146px + env(safe-area-inset-bottom))}
 .wo-edit>.h .t{flex:1;font-size:14px;font-weight:500}
 .wo-edit>.h .c{font-size:12px;color:var(--txt-3)}
 .wo-edit .list{background:var(--surface);padding:8px 14px 14px}
-.erow{display:flex;align-items:center;gap:8px;padding:10px 0;border-bottom:1px solid var(--outline-soft)}
+.erow{display:flex;align-items:center;gap:10px;padding:5px 0;border-bottom:1px solid var(--outline-soft)}
 .erow:last-of-type{border-bottom:none}
-.erow .en{flex:1;min-width:0;font-size:14px;text-align:left;padding:0;min-height:34px}
+.erow .en{flex:1;min-width:0;font-size:14px;text-align:left;padding:0;min-height:44px}
 .erow .en small{display:block;font-size:11px;color:var(--txt-3);margin-top:2px}
 .erow .mv,.erow .rm{width:34px;height:34px;flex:0 0 34px;border-radius:50%;font-size:14px}
 .erow .mv{color:var(--txt-2)} .erow .mv:active{background:var(--surface-2)}
@@ -418,7 +467,7 @@ body.resting{padding-bottom:calc(146px + env(safe-area-inset-bottom))}
   border-bottom:1px solid var(--outline-soft)}
 .slot-ed:last-of-type{border-bottom:none}
 .slot-ed .q{font-size:12px;line-height:1.5;color:var(--txt-2);margin:4px 0 6px}
-.alt-m{display:flex;align-items:center;gap:6px;padding:5px 0}
+.alt-m{display:flex;align-items:center;gap:12px;padding:5px 0}
 .alt-m .n{flex:1;min-width:0;font-size:13.5px}
 .alt-m .n small{display:block;font-size:11px;color:var(--txt-3);margin-top:1px}
 .alt-m .n.due small{color:var(--green-on);font-weight:500}
@@ -444,11 +493,22 @@ body.resting{padding-bottom:calc(146px + env(safe-area-inset-bottom))}
 .ph-row{display:flex;align-items:flex-start;gap:10px}
 .ph-row h3{flex:1}
 .mini.ren{flex:0 0 auto;min-height:32px;padding:0 14px;font-size:12px;margin-top:-4px}
+/* Small round controls keep their look but get a 44px touch area: an
+   invisible ring past the edge. Neighbours are spaced so rings never
+   overlap - the gaps above (.erow 10, .alt-m 12, .acts 14) are set for it. */
+.sx,.erow .mv,.erow .rm,.alt-m .rm,.alt-m .act,.mini.ren{position:relative}
+.sx::after,.erow .mv::after,.erow .rm::after,.alt-m .rm::after,.alt-m .act::after,.mini.ren::after{
+  content:"";position:absolute;inset:-5px}
+/* Insets count from inside the 1px border, so bordered controls take one
+   more pixel to reach 44. */
+.sx::after{inset:-8px}
+.alt-m .rm::after{inset:-6px}
+.alt-m .act::after,.mini.ren::after{inset:-7px}
 .xnag{background:var(--amber-c);color:var(--amber-on);border-radius:var(--r);padding:14px 16px;margin-bottom:14px}
 .xnag .xt b{display:block;font-size:14px;font-weight:600}
 .xnag .xt span{display:block;font-size:13px;margin-top:3px;line-height:1.45}
 .xnag .mini-row{margin-top:10px}
-.xnag .mini.xgo{background:var(--amber-btn);border-color:var(--amber-btn);color:#fff}
+.xnag .mini.xgo{background:var(--amber-btn);border-color:var(--amber-btn);color:var(--on-accent)}
 .frm .hint{font-size:11px;color:var(--txt-3);margin-top:5px;line-height:1.45}
 /* Movement library. The same row as a workout's list, so it reads as the
    same kind of thing, with the editor opening underneath the row tapped. */
@@ -469,13 +529,17 @@ body.resting{padding-bottom:calc(146px + env(safe-area-inset-bottom))}
 .prtab th.r,.prtab td.r{padding-left:12px;white-space:nowrap}
 .prtab td.v{font-family:var(--mono);color:var(--txt-2);font-size:12px}
 .prtab td.e{font-family:var(--mono);font-weight:600;color:var(--blue)}
+/* Marks a record seeded from loaded baselines rather than a logged set. */
+.bl{display:inline-block;font-size:9.5px;font-weight:500;letter-spacing:.02em;color:var(--txt-2);
+  background:var(--surface-2);border:1px solid var(--outline);border-radius:100px;padding:0 6px;
+  vertical-align:1px;white-space:nowrap}
 
 .empty{text-align:center;padding:56px 22px;color:var(--txt-3)}
 .empty .big{width:64px;height:64px;margin:0 auto 16px;border-radius:20px;background:var(--surface-2);
   display:flex;align-items:center;justify-content:center;font-size:28px;color:var(--txt-3)}
 .empty p{font-size:14px;margin:0;line-height:1.6}
 .toast{position:fixed;left:50%;bottom:calc(100px + env(safe-area-inset-bottom));transform:translateX(-50%) translateY(14px);
-  background:#323232;color:#fff;padding:13px 20px;border-radius:100px;font-size:13px;
+  background:var(--toast-bg);color:var(--toast-txt);padding:13px 20px;border-radius:100px;font-size:13px;
   opacity:0;pointer-events:none;transition:all .2s;z-index:50;white-space:nowrap;box-shadow:var(--e2)}
 .toast.show{opacity:1;transform:translateX(-50%) translateY(0)}
 .toast.gold{background:var(--amber-btn)}
@@ -550,7 +614,8 @@ var WPALETTE = [
   {a:"var(--blue)",  c:"var(--blue-c)",  o:"var(--blue-on)"},
   {a:"var(--green)", c:"var(--green-c)", o:"var(--green-on)"},
   {a:"var(--red)",   c:"var(--red-c)",   o:"var(--red-on)"},
-  {a:"var(--amber)", c:"var(--amber-c)", o:"var(--amber-on)"}
+  /* amber-btn, not amber: the accent fills the Start button under white text. */
+  {a:"var(--amber-btn)", c:"var(--amber-c)", o:"var(--amber-on)"}
 ];
 function wtheme(code, instId){
   var rot = (instId && S.instances[instId] && S.instances[instId].rotation) || rotation();
@@ -560,7 +625,9 @@ function wtheme(code, instId){
 }
 function wlStyle(code, instId){
   var t = wtheme(code, instId);
-  return 'background:'+t.c+';color:'+t.a;
+  /* The on-container tone, not the accent itself: the accent on its own
+     container is about 4:1, short of 4.5 for the small letter tiles. */
+  return 'background:'+t.c+';color:'+t.o;
 }
 function setAccent(code){
   var t = wtheme(code), r = document.documentElement.style;
@@ -1462,13 +1529,16 @@ function setsFor(id){
   S.sessions.forEach(function(s){ s.sets.forEach(function(x){ if(x.ex === id) out.push(Object.assign({}, x, {date:s.date})); }); });
   return out.sort(function(a,b){ return a.date < b.date ? -1 : 1; });
 }
-function lastFor(id){
-  var drafted = S.draft ? S.draft.sets.filter(function(x){ return x.ex === id; }) : [];
+/* savedOnly skips today's draft. The open log card wants that: today's sets
+   are already listed above it as "Set 1: ...", and its PR and target are
+   pre-session too, so a "Last" taken from the draft contradicted both. */
+function lastFor(id, savedOnly){
+  var drafted = S.draft && !savedOnly ? S.draft.sets.filter(function(x){ return x.ex === id; }) : [];
   if(drafted.length) return Object.assign({}, drafted[drafted.length-1], {date:S.draft.date});
   var a = setsFor(id); return a.length ? a[a.length-1] : null;
 }
-function lastKnown(id){
-  var l = lastFor(id);
+function lastKnown(id, savedOnly){
+  var l = lastFor(id, savedOnly);
   if(l) return {reps:l.reps, weight:l.weight, date:l.date, seeded:false};
   var b = S.baselines[id]; if(!b || !b.set) return null;
   var m = b.set.match(/(\d+)\s*x\s*([\d.]+)/i); if(!m) return null;
@@ -1884,7 +1954,7 @@ function setTimerSecs(v){
 var tab = "today", open_ = null, pick = null, adding = false, editWO = null, addTo = null, newForm = false;
 /* Movement editor: null, "new", or the id being edited. libOpen shows the
    built-in list, which is long enough to hide until asked for. */
-var mvEdit = null, libOpen = false;
+var mvEdit = null, libOpen = false, recAll = false;
 /* Program editor: the slot expanded inside editWO, and - when the picker is
    choosing a movement for a slot that takes turns rather than adding a new
    slot - which slot and which member (j, -1 to add one). */
@@ -1900,6 +1970,9 @@ var entry = {};
    Without these a mistyped set was permanent: the only way out was deleting
    the whole session, which took every other set down with it. */
 var editingDraft = null, histEdit = null, histEntry = null, histOpen = null;
+/* Past-notes panel per exercise: absent = collapsed, 1 = last three, 2 = all.
+   Kept here, not on the DOM, so a re-render while typing reps keeps it open. */
+var notesOpen = {};
 function entryFor(id, force){
   if(!entry[id] || force){
     var d = S.draft;
@@ -1998,7 +2071,7 @@ function viewSession(d){
     + '<div class="focus">'+esc(focusOf(d.workout))+'</div>'
     + '<div class="meta">'+d.sets.length+' set'+(d.sets.length === 1 ? "" : "s")+' logged &middot; '+remaining+' to go</div></div></div>'
     + '<div style="display:flex;align-items:center;gap:8px;margin-top:12px"><span style="font-size:13px;color:var(--txt-2)">Bodyweight</span>'
-    + '<input type="text" inputmode="decimal" placeholder="lb" style="width:80px;min-height:38px;background:var(--surface-2);border:1px solid var(--outline);border-radius:10px;padding:0 10px;font-family:var(--mono);font-size:15px;color:var(--txt)" value="'+(d.bodyweight || '')+'" oninput="setBW(this.value)"></div>'
+    + '<input type="text" inputmode="decimal" placeholder="lb" style="width:80px;min-height:44px;background:var(--surface-2);border:1px solid var(--outline);border-radius:10px;padding:0 10px;font-family:var(--mono);font-size:15px;color:var(--txt)" value="'+(d.bodyweight || '')+'" oninput="setBW(this.value)"></div>'
     + '<button class="btn-start resume" onclick="finishSession()">'+(d.sets.length ? "Finish and save session" : "Cancel session")+'</button></section>'
     + cards
     + (adding
@@ -2100,7 +2173,8 @@ function card(d, id, i){
   var atTop = !plain && reps >= hi;
   var partners = altPartners(d.workout, id);
 
-  var sameLastPR = t && t.last && t.pr && t.last.reps === t.pr.reps && t.last.weight === t.pr.weight && t.last.date === t.pr.date;
+  var sl = t ? lastKnown(id, true) : null;
+  var sameLastPR = sl && t.pr && sl.reps === t.pr.reps && sl.weight === t.pr.weight && sl.date === t.pr.date;
 
   var cap, capCls = "";
   var pct = spec && spec.loadFactor ? Math.round(spec.loadFactor * 100) : null;
@@ -2137,10 +2211,34 @@ function card(d, id, i){
       + (t.pr.seeded ? 'archived ' : '')+fmtDate(t.pr.date)+'</span></div>';
   } else {
     infoLines = '<div class="lastline"><span>Last: <b>'
-      + (t.last ? setText(e, t.last.reps, t.last.weight) : '&mdash;')+'</b></span><span>'
-      + (t.last ? fmtDate(t.last.date) : '')+'</span></div>'
+      + (sl ? setText(e, sl.reps, sl.weight) : '&mdash;')+'</b></span><span>'
+      + (sl ? fmtDate(sl.date) : '')+'</span></div>'
       + '<div class="lastline"><span>PR: <b>'+setText(e, t.pr.reps, t.pr.weight)+'</b></span><span>'
       + (t.pr.seeded ? 'archived ' : '')+fmtDate(t.pr.date)+'</span></div>';
+  }
+
+  /* Notes left on this exact exercise in earlier sessions, newest first.
+     Swap partners are separate exercises and keep their own notes. */
+  var past = [];
+  for(var psi = S.sessions.length - 1; psi >= 0; psi--){
+    S.sessions[psi].sets.forEach(function(x){
+      if(x.ex === id && x.note && x.note.trim()) past.push({date:S.sessions[psi].date, x:x});
+    });
+  }
+  var notesHtml = '';
+  if(past.length){
+    var nOpen = notesOpen[id] || 0;
+    var shown = nOpen === 2 ? past : past.slice(0, 3);
+    notesHtml = '<div class="pnotes"><button class="pnotes-h" onclick="togglePastNotes(\''+id+'\')">'
+      + (nOpen ? '&#9662;' : '&#9656;')+' Past notes ('+past.length+')</button>'
+      + (nOpen ? shown.map(function(p){
+          return '<div class="pnote"><span class="pm">'+fmtDate(p.date)+' &middot; '
+            + setText(e, p.x.reps, p.x.weight, p.x.extra)+'</span><q>'+esc(p.x.note)+'</q></div>';
+        }).join("")
+        + (nOpen === 1 && past.length > 3
+          ? '<button class="pnotes-h" onclick="showAllPastNotes(\''+id+'\')">Show all '+past.length+'</button>' : '')
+        : '')
+      + '</div>';
   }
 
   /* Sets already logged, each with a way back into it. Reopening a finished
@@ -2176,6 +2274,7 @@ function card(d, id, i){
     + (!plain && t.bumped && !partialDone ? '<div class="bump">You hit <b>'+t.pr.reps+'</b> reps at your PR - top of the '+esc(activeRR(id, 0))
         + ' range. Weight moves <b>'+t.pr.weight+' &rarr; '+t.weight+'</b>, reps reset to <b>'+lo+'</b>.</div>' : '')
     + (st.role !== "working" ? infoLines : '')
+    + notesHtml
     /* Prescription, not a target. A rep track would invite pushing past it,
        and with a single-value range it cannot render meaningfully anyway. */
     + (!plain
@@ -2205,7 +2304,7 @@ function card(d, id, i){
        earned; these buttons are for saying what was actually lifted, and a
        stack reading 185 cannot be entered in tens. */
     + '<button onclick="bump(\''+id+'\',\'weight\',-'+GRID+')" aria-label="less weight">&minus;</button>'
-    + '<input type="text" inputmode="decimal" value="'+plateField(e, st)+'" placeholder="&mdash;" oninput="setv(\''+id+'\',\'weight\',this.value)">'
+    + '<input type="text" inputmode="decimal"'+(String(plateField(e, st)).length > 5 ? ' class="long"' : '')+' value="'+plateField(e, st)+'" placeholder="&mdash;" oninput="setv(\''+id+'\',\'weight\',this.value)">'
     + '<button onclick="bump(\''+id+'\',\'weight\','+GRID+')" aria-label="more weight">+</button>'
     + '</div><div class="unit">'+weightUnit(e, st.weight)+'</div></div>'
     + '<div class="st"><div class="lbl">Reps</div><div class="ctl">'
@@ -2329,30 +2428,43 @@ function histSetForm(si, xi, x){
 
 function viewRecords(){
   var A = allEx();
-  var rows = Object.keys(A).map(function(id){
+  /* Movements in the current program always show, record or not. */
+  var inProg = {};
+  var P = prog() || {};
+  Object.keys(P).forEach(function(c){ (P[c].list || []).forEach(function(it){ slotIds(it).forEach(function(x){ inProg[x] = 1; }); }); });
+  var all = Object.keys(A).map(function(id){
     var b = bestFor(id), t = targetFor(id);
     var since = b && b.date ? daysBetween(b.date, today()) : null;
-    return {e:A[id], b:b, t:t, since: isNaN(since) ? null : since};
+    return {id:id, e:A[id], b:b, t:t, since: isNaN(since) ? null : since};
   }).sort(function(a,b){ return (b.since === null ? -1 : b.since) - (a.since === null ? -1 : a.since); });
+  /* The library is mostly movements never done - rows of dashes that buried
+     the real records. They stay one tap away. */
+  var unused = all.filter(function(r){ return !r.b && !inProg[r.id]; });
+  var rows = recAll ? all : all.filter(function(r){ return r.b || inProg[r.id]; });
   return '<div class="panel"><h3>Records and next targets</h3>'
     /* The seeded-row note only applies once baselines have been loaded, which
        no longer happens by default. Do not explain a marker that is not there. */
     + '<p>Target comes from double progression: meet or beat the top of the rep range and the weight goes up one increment, reps reset to the bottom.'
     + (rows.some(function(r){ return r.b && r.b.seeded; })
-        ? ' Rows marked &middot; came from loaded baselines rather than a logged session.' : '')
+        ? ' Rows tagged <span class="bl">baseline</span> came from loaded baselines rather than a logged session.' : '')
     + '</p>'
     + '<table class="prtab"><tr><th>Movement</th><th class="r">Best set</th><th class="r">Next target</th><th class="r">Ago</th></tr>'
     + rows.map(function(r){
         /* A monospace space is a full character wide; thin ones keep the
            sign readable without doubling the width of every set. */
         var X = '&thinsp;&times;&thinsp;';
-        return '<tr><td class="n">'+esc(r.e.n)+(r.b && r.b.seeded ? ' <span style="color:var(--txt-3)">&middot;</span>' : '')+'</td>'
+        return '<tr><td class="n">'+esc(r.e.n)+(r.b && r.b.seeded ? ' <span class="bl">baseline</span>' : '')+'</td>'
           /* A plain bodyweight movement has no load to show, so its best and
              its target read in reps ("9 reps"), not "9 x 0" and a dash. */
           + '<td class="v r">'+(!r.b ? '&mdash;' : r.e.bw ? setText(r.e, r.b.reps, r.b.weight) : r.b.reps+X+r.b.weight)+'</td>'
           + '<td class="e r">'+(r.t.bwEx ? r.t.reps+' reps' : r.t.weight === null ? '&mdash;' : r.t.reps+X+r.t.weight)+'</td>'
           + '<td class="v r">'+(r.since === null ? '&mdash;' : r.since+'d')+'</td></tr>'; }).join("")
-    + '</table></div>';
+    + '</table>'
+    + (unused.length
+        ? '<button class="btn-o" style="margin-top:12px" onclick="recAll=!recAll;render()">'
+          + (recAll ? 'Hide' : 'Show')+' '+unused.length+' movement'+(unused.length === 1 ? '' : 's')+' with no record</button>'
+        : '')
+    + '</div>';
 }
 
 /* ============================================================ PROGRAM */
@@ -2386,6 +2498,10 @@ function viewWelcome(){
     + 'Pick whichever fits how often you can train &mdash; you can edit it, or switch, at any time. '
     + 'Switching never deletes anything you have logged.</p>'
     + '<p class="hint">New to lifting, or coming back after a long layoff? Start with the break-in at the bottom.</p>'
+    /* A new or wiped phone restores from a backup here, without first
+       creating a program it does not want. */
+    + '<button class="btn-o" onclick="document.getElementById(\'imp\').click()">Restore from a backup (Import JSON)</button>'
+    + '<input type="file" id="imp" accept="application/json" class="hide" onchange="importJSON(this)">'
     + '</section>'
     + templateGroups(null);
 }
@@ -2642,6 +2758,12 @@ function setBW(v){
 /* Collapsing or reopening a card abandons any correction in progress: the
    entry it was holding is rebuilt from the prescription on the way in, and a
    stale editingDraft would then write those defaults over the logged set. */
+function togglePastNotes(id){
+  if(notesOpen[id]) delete notesOpen[id]; else notesOpen[id] = 1;
+  render();
+}
+function showAllPastNotes(id){ notesOpen[id] = 2; render(); }
+
 function toggle(id){
   editingDraft = null;
   open_ = open_ === id ? null : id;
@@ -2837,6 +2959,11 @@ function startSession(code, cycle){
 function finishSession(){
   var d = S.draft; if(!d) return;
   if(!d.sets.length){ S.draft = null; save(); render(); return; }
+  /* The same button reads "Cancel session" until the first set, so a tap
+     out of habit could close a workout four exercises early. */
+  var left = d.order.filter(function(id){ return slotsLogged(d, id) < slotSetsNeeded(d, id); }).length;
+  if(left && !confirm("Save workout " + d.workout + " with " + left + " of " + d.order.length
+      + " exercise" + (d.order.length === 1 ? "" : "s") + " not finished?\n\nCancel to keep going.")) return;
   var sess = {date:d.date, workout:d.workout, cycle:d.cycle, sets:d.sets, instance:d.instance || S.active};
   if(d.bodyweight != null) sess.bodyweight = d.bodyweight;
   S.sessions.push(sess);
@@ -2948,6 +3075,13 @@ function move(c,i,dir){
   markEdited(); save(); render();
 }
 function removeEx(c,i){
+  /* The x sits beside the move arrows, so a slip would drop the slot - and
+     with it any takes-turns pairing and set scheme it carried. Logged sets
+     are never touched, but the slot itself has no undo. */
+  var it = prog()[c].list[i]; if(it === undefined) return;
+  if(!confirm("Remove " + slotLabel(it) + " from workout " + c + "?"
+    + (it && it.alt ? "\n\nIts takes-turns pairing goes with it." : "")
+    + "\n\nLogged sets are kept.")) return;
   prog()[c].list.splice(i,1);
   if(editSlot === i) editSlot = null; else if(editSlot > i) editSlot--;
   markEdited(); addTo = null; altPick = null; save(); toast("Removed"); render();
@@ -3445,6 +3579,10 @@ function importJSON(input){
     try{
       var d = JSON.parse(r.result);
       if(!Array.isArray(d.sessions)) throw new Error("bad");
+      /* Import replaces the whole log, so an older backup picked by mistake
+         would silently drop every session logged since it was made. Ask
+         first whenever there is anything here to lose. */
+      if(!confirmImport(d)){ input.value = ""; return; }
       /* Only v2 payloads carry dates from the old UTC today() and need the
          one-time shift. A v3 export was already corrected, so carry the flag
          across - dropping it shifted every date back a day on the next load,
@@ -3472,6 +3610,33 @@ function importJSON(input){
     input.value = "";
   };
   r.readAsText(f);
+}
+function latestDate(list){
+  return (list || []).reduce(function(m, s){ return s && s.date > m ? s.date : m; }, "");
+}
+function confirmImport(d){
+  var here = S.sessions.length, there = d.sessions.length;
+  if(!here && !S.draft) return true;
+  var hereLast = latestDate(S.sessions), thereLast = latestDate(d.sessions);
+  /* Month and day alone made a year-old backup read as current. */
+  var yrs = hereLast && thereLast && hereLast.slice(0, 4) !== thereLast.slice(0, 4);
+  function fd(x){ return fmtDate(x) + (yrs && x ? ", " + x.slice(0, 4) : ""); }
+  /* Counted, not inferred from the latest date: a file can be as recent as
+     the phone and still be missing sessions the phone has. */
+  var inFile = {};
+  d.sessions.forEach(function(s){ if(s) inFile[s.date + "|" + s.workout] = 1; });
+  var lost = S.sessions.filter(function(s){ return !inFile[s.date + "|" + s.workout]; }).length;
+  var msg = "Replace everything on this phone with this file?\n\n"
+    + "On this phone: " + here + " session" + (here === 1 ? "" : "s")
+    + (hereLast ? ", latest " + fd(hereLast) : "") + ".\n"
+    + "In the file: " + there + " session" + (there === 1 ? "" : "s")
+    + (thereLast ? ", latest " + fd(thereLast) : "") + ".";
+  if(lost) msg += "\n\n" + (lost === here
+      ? (here === 1 ? "The one session on this phone is not in the file and will be lost."
+                    : "None of the sessions on this phone are in the file. All " + here + " will be lost.")
+      : lost + " session" + (lost === 1 ? " on this phone is" : "s on this phone are") + " not in the file and will be lost.");
+  if(S.draft) msg += "\n\nThe workout in progress will be lost" + (lost ? " too." : ".");
+  return confirm(msg);
 }
 function wipe(){
   if(!confirm("Erase every logged session on this device? Export first if you want a copy.")) return;
