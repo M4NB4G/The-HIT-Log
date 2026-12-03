@@ -19,7 +19,7 @@
   --bg:#F8F9FA; --surface:#FFFFFF; --surface-2:#F1F3F4; --surface-3:#E8EAED;
   --outline:#DADCE0; --outline-soft:#E8EAED;
   /* txt-3 was #80868B, 3.3-3.7:1 on the surfaces - under the 4.5:1 minimum
-     for small text. #686D72 clears it on every light surface. */
+     for small text. #686D72 clears it on every surface that carries text. */
   --txt:#202124; --txt-2:#5F6368; --txt-3:#686D72;
 
   /* Google accents + tonal containers */
@@ -294,6 +294,8 @@ input,select,textarea{font-family:inherit;font-size:inherit}
 /* Rest is up. A held colour change, not a flash, so a glance from the rack
    still answers the question a minute after the alarm was missed. */
 .rbar.done{background:var(--green)}
+/* Full strength once rest is up: at .78 the 12px label was 3.7:1 on green. */
+.rbar.done .rl{opacity:1}
 body.resting{padding-bottom:calc(146px + env(safe-area-inset-bottom))}
 
 /* Rest-timer settings, Program tab. */
@@ -3617,8 +3619,8 @@ function confirmImport(d){
   if(!here && !S.draft) return true;
   var hereLast = latestDate(S.sessions), thereLast = latestDate(d.sessions);
   /* Month and day alone made a year-old backup read as current. */
-  var yrs = hereLast.slice(0, 4) !== thereLast.slice(0, 4);
-  function fd(x){ return fmtDate(x) + (yrs && x ? " " + x.slice(0, 4) : ""); }
+  var yrs = hereLast && thereLast && hereLast.slice(0, 4) !== thereLast.slice(0, 4);
+  function fd(x){ return fmtDate(x) + (yrs && x ? ", " + x.slice(0, 4) : ""); }
   /* Counted, not inferred from the latest date: a file can be as recent as
      the phone and still be missing sessions the phone has. */
   var inFile = {};
@@ -3630,9 +3632,10 @@ function confirmImport(d){
     + "In the file: " + there + " session" + (there === 1 ? "" : "s")
     + (thereLast ? ", latest " + fd(thereLast) : "") + ".";
   if(lost) msg += "\n\n" + (lost === here
-      ? "None of the sessions on this phone are in the file. All " + here + " will be lost."
+      ? (here === 1 ? "The one session on this phone is not in the file and will be lost."
+                    : "None of the sessions on this phone are in the file. All " + here + " will be lost.")
       : lost + " session" + (lost === 1 ? " on this phone is" : "s on this phone are") + " not in the file and will be lost.");
-  if(S.draft) msg += "\n\nThe workout in progress will be lost too.";
+  if(S.draft) msg += "\n\nThe workout in progress will be lost" + (lost ? " too." : ".");
   return confirm(msg);
 }
 function wipe(){
