@@ -550,27 +550,29 @@ body.resting{padding-bottom:calc(146px + env(safe-area-inset-bottom))}
    Covers the app for one clip on a return after a real absence. The app
    renders underneath while it plays, so dismissing it lands on a ready screen.
 
-   The canvas colour, not black. The strips above and below the clip are the
-   status bar and the gesture bar, and a page cannot paint either: Chrome
-   colours the status bar from theme-color but takes the gesture bar from the
-   manifest's theme_color at install time and never from the page, and iOS
-   paints both from the canvas. Blacking the overlay left the OS chrome as two
-   white bands round a black screen. Matching it instead makes bars, letterbox
-   and clip read as one light frame with the picture set into it. */
-.splash{position:fixed;inset:0;z-index:100;background:var(--bg);display:flex;align-items:center;
+   Full bleed. intro.mp4 is cut at 960x2080 (9:19.5, a modern phone's shape),
+   so cover only trims a sliver on most phones: top and bottom on anything
+   wider (a 9:16 iPhone SE sees the middle 9:16 band), the sides on anything
+   taller. The title card was composed for that - its text sits inside the
+   original 9:16 band with extended backdrop above and below - so no phone
+   shape crops "THE HIT LOG". While it plays, theme-color goes black so
+   Android's status bar joins the picture; the gesture bar comes from the
+   manifest and cannot be changed by the page. Black behind the video only
+   shows before the first frame arrives. */
+.splash{position:fixed;inset:0;z-index:100;background:#000;display:flex;align-items:center;
   justify-content:center;opacity:1;transition:opacity .32s ease}
 .splash[hidden]{display:none}
 .splash.out{opacity:0;pointer-events:none}
-/* contain, not cover. The clip is 9:16 but phones are taller than that now
-   - about 0.46 against its 0.563 - so covering the screen scaled it up a
-   fifth and took ~9% off each side, which crops the title card's text. */
-.splash video{width:100%;height:100%;object-fit:contain}
-/* Sits in the letterbox on a tall phone and over the clip on a 9:16 one, so
-   it is the app's own white pill, which reads on both. */
+.splash video{width:100%;height:100%;object-fit:cover}
+/* A tablet or a sideways screen is far wider than the clip; cover would keep
+   only a thin middle strip, so show all of it there instead. */
+@media (min-aspect-ratio: 3/4){ .splash video{object-fit:contain} }
+/* Over the picture now, so a small smoked pill rather than the app's white
+   one. The whole overlay dismisses on tap; this only says so. */
 .splash .skip{position:absolute;top:calc(14px + env(safe-area-inset-top));
-  right:calc(14px + env(safe-area-inset-right));min-height:36px;padding:0 15px;
-  border-radius:100px;background:var(--surface);color:var(--txt);font-size:13px;font-weight:500;
-  border:1px solid var(--outline);box-shadow:var(--e1)}
+  right:calc(14px + env(safe-area-inset-right));min-height:32px;padding:0 14px;
+  border-radius:100px;background:rgba(0,0,0,.38);color:#fff;font-size:12.5px;font-weight:500;
+  border:1px solid rgba(255,255,255,.35);-webkit-backdrop-filter:blur(6px);backdrop-filter:blur(6px)}
 </style>
 </head>
 <body>
@@ -3812,6 +3814,17 @@ function watchSeen(){
   setInterval(function(){ if(document.visibilityState === "visible") touchSeen(); }, 60000);
 }
 
+/* Black status bar (Android, from theme-color) and canvas (iOS) while the
+   intro plays, so the OS chrome reads as part of the picture. Restored on
+   the way out to whatever the page had, light or dark. */
+function splashChrome(on){
+  var ms = document.querySelectorAll('meta[name="theme-color"]');
+  for(var i = 0; i < ms.length; i++){
+    if(on){ ms[i].setAttribute("data-was", ms[i].content); ms[i].content = "#000000"; }
+    else if(ms[i].hasAttribute("data-was")){ ms[i].content = ms[i].getAttribute("data-was"); ms[i].removeAttribute("data-was"); }
+  }
+  document.documentElement.style.backgroundColor = on ? "#000" : "";
+}
 function playSplash(){
   var box = document.getElementById("splash"), vid = document.getElementById("splashVid");
   if(!box || !vid) return;
@@ -3830,6 +3843,7 @@ function playSplash(){
   function end(){
     if(done) return;
     done = true; clearTimeout(timer);
+    splashChrome(false);
     box.classList.add("out");
     setTimeout(function(){
       box.hidden = true;
@@ -3837,6 +3851,7 @@ function playSplash(){
     }, 340);
   }
   box.hidden = false;
+  splashChrome(true);
   box.addEventListener("click", end);          // tap anywhere, not just the button
   vid.addEventListener("ended", end);
   vid.addEventListener("error", end);
