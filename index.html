@@ -316,6 +316,15 @@ body.resting{padding-bottom:calc(146px + env(safe-area-inset-bottom))}
 /* Submaximal by prescription - a statement of fact, not a shortfall. */
 .set .se.sub{width:56px;font-size:11px;color:var(--blue)}
 .set-note{font-size:12px;color:var(--txt-3);padding:0 0 9px;font-style:italic}
+/* Notes from earlier sessions of this exercise, on the log card. Collapsed
+   by default so the card stays the same length until asked. */
+.pnotes{margin:6px 0 4px}
+.pnotes-h{background:none;border:0;padding:4px 0;font:inherit;font-size:12px;
+  color:var(--blue);cursor:pointer}
+.pnote{font-size:12px;line-height:1.45;color:var(--txt-2);padding:5px 0;
+  border-top:1px solid var(--outline)}
+.pnote .pm{font-family:var(--mono);font-size:11px;color:var(--txt-3);display:block}
+.pnote q{font-style:italic;quotes:none}
 /* Correcting a saved set. The log card's own controls, dropped into the
    history row, so a number entered wrong six sessions ago is still fixable. */
 .set .sx{align-self:center}
@@ -1900,6 +1909,9 @@ var entry = {};
    Without these a mistyped set was permanent: the only way out was deleting
    the whole session, which took every other set down with it. */
 var editingDraft = null, histEdit = null, histEntry = null, histOpen = null;
+/* Past-notes panel per exercise: absent = collapsed, 1 = last three, 2 = all.
+   Kept here, not on the DOM, so a re-render while typing reps keeps it open. */
+var notesOpen = {};
 function entryFor(id, force){
   if(!entry[id] || force){
     var d = S.draft;
@@ -2143,6 +2155,30 @@ function card(d, id, i){
       + (t.pr.seeded ? 'archived ' : '')+fmtDate(t.pr.date)+'</span></div>';
   }
 
+  /* Notes left on this exact exercise in earlier sessions, newest first.
+     Swap partners are separate exercises and keep their own notes. */
+  var past = [];
+  for(var psi = S.sessions.length - 1; psi >= 0; psi--){
+    S.sessions[psi].sets.forEach(function(x){
+      if(x.ex === id && x.note && x.note.trim()) past.push({date:S.sessions[psi].date, x:x});
+    });
+  }
+  var notesHtml = '';
+  if(past.length){
+    var nOpen = notesOpen[id] || 0;
+    var shown = nOpen === 2 ? past : past.slice(0, 3);
+    notesHtml = '<div class="pnotes"><button class="pnotes-h" onclick="togglePastNotes(\''+id+'\')">'
+      + (nOpen ? '&#9662;' : '&#9656;')+' Past notes ('+past.length+')</button>'
+      + (nOpen ? shown.map(function(p){
+          return '<div class="pnote"><span class="pm">'+fmtDate(p.date)+' &middot; '
+            + setText(e, p.x.reps, p.x.weight, p.x.extra)+'</span><q>'+esc(p.x.note)+'</q></div>';
+        }).join("")
+        + (nOpen === 1 && past.length > 3
+          ? '<button class="pnotes-h" onclick="showAllPastNotes(\''+id+'\')">Show all '+past.length+'</button>' : '')
+        : '')
+      + '</div>';
+  }
+
   /* Sets already logged, each with a way back into it. Reopening a finished
      card is what makes this reachable after the last set of a slot. */
   var editingHere = !!(editingDraft && editingDraft.ex === id);
@@ -2176,6 +2212,7 @@ function card(d, id, i){
     + (!plain && t.bumped && !partialDone ? '<div class="bump">You hit <b>'+t.pr.reps+'</b> reps at your PR - top of the '+esc(activeRR(id, 0))
         + ' range. Weight moves <b>'+t.pr.weight+' &rarr; '+t.weight+'</b>, reps reset to <b>'+lo+'</b>.</div>' : '')
     + (st.role !== "working" ? infoLines : '')
+    + notesHtml
     /* Prescription, not a target. A rep track would invite pushing past it,
        and with a single-value range it cannot render meaningfully anyway. */
     + (!plain
@@ -2642,6 +2679,12 @@ function setBW(v){
 /* Collapsing or reopening a card abandons any correction in progress: the
    entry it was holding is rebuilt from the prescription on the way in, and a
    stale editingDraft would then write those defaults over the logged set. */
+function togglePastNotes(id){
+  if(notesOpen[id]) delete notesOpen[id]; else notesOpen[id] = 1;
+  render();
+}
+function showAllPastNotes(id){ notesOpen[id] = 2; render(); }
+
 function toggle(id){
   editingDraft = null;
   open_ = open_ === id ? null : id;
