@@ -172,7 +172,8 @@ input,select,textarea{font-family:inherit;font-size:inherit}
 .badge.ok{background:var(--green-c);color:var(--green-on)}
 /* A personal best. Filled gold rather than another tonal chip: TOP and DONE
    report a state, this one reports something that happened. */
-.badge.pr{background:linear-gradient(135deg,#F9AB00,#E37400);color:#fff;
+/* Dark text: white on this gold was 1.9-3.1:1. */
+.badge.pr{background:linear-gradient(135deg,#F9AB00,#E37400);color:#202124;
   box-shadow:0 1px 5px rgba(227,116,0,.45)}
 
 .cbody{border-top:1px solid var(--outline-soft);padding:16px}
@@ -183,7 +184,8 @@ input,select,textarea{font-family:inherit;font-size:inherit}
 .lastline b{color:var(--txt);font-family:var(--mono);font-weight:500}
 /* A set already logged this session. The two controls are what makes a
    mistyped set fixable without throwing the whole workout away. */
-.lastline.logged{align-items:center;gap:8px;min-height:34px;margin-bottom:1px}
+/* 44px, the height of the ✎/× touch rings, so stacked rows never overlap. */
+.lastline.logged{align-items:center;gap:8px;min-height:44px;margin-bottom:1px}
 .lastline .acts{display:flex;gap:14px;flex:0 0 auto}
 .sx{width:30px;height:30px;flex:0 0 30px;border-radius:50%;border:1px solid var(--outline);
   background:var(--surface);color:var(--txt-2);font-size:14px;line-height:1;display:flex;
@@ -194,7 +196,7 @@ input,select,textarea{font-family:inherit;font-size:inherit}
   margin:0 -6px 1px;color:var(--blue-on)}
 /* Inline PR mark on a set line - the card badge's gold, sized to sit in a
    line of text. */
-.prm{display:inline-block;background:linear-gradient(135deg,#F9AB00,#E37400);color:#fff;
+.prm{display:inline-block;background:linear-gradient(135deg,#F9AB00,#E37400);color:#202124;
   font-size:9px;font-weight:700;letter-spacing:.05em;padding:2px 6px;border-radius:100px;
   vertical-align:1px;font-family:var(--sans)}
 .targline{font-family:var(--mono);font-size:17px;font-weight:500;color:var(--blue);margin-bottom:12px}
@@ -252,6 +254,8 @@ input,select,textarea{font-family:inherit;font-size:inherit}
   font-family:var(--mono);font-size:clamp(18px,5.4vw,24px);font-weight:500;
   letter-spacing:-.5px;color:var(--txt);padding:0;min-height:44px}
 .st input:focus{outline:none;color:var(--blue)}
+/* Six characters ("1002.5") do not fit beside 44px steppers at full size. */
+.st input.long{font-size:16px;letter-spacing:-.8px}
 .unit{font-size:11px;color:var(--txt-3);text-align:center;margin-top:4px;min-height:14px}
 
 .fail-row{display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:6px;margin-top:12px}
@@ -266,7 +270,7 @@ input,select,textarea{font-family:inherit;font-size:inherit}
 .btn-log:active{filter:brightness(.92)}
 .btn-log.top{background:var(--amber-btn)}
 .mini-row{display:flex;gap:8px;margin-top:10px}
-.mini{flex:1;min-height:40px;border-radius:100px;border:1px solid var(--outline);background:var(--surface);
+.mini{flex:1;min-height:44px;border-radius:100px;border:1px solid var(--outline);background:var(--surface);
   font-size:12px;color:var(--blue)}
 .mini:active{background:var(--blue-c)}
 .mini.warn{color:var(--red)} .mini.warn:active{background:var(--red-c)}
@@ -279,12 +283,12 @@ input,select,textarea{font-family:inherit;font-size:inherit}
    re-render and follows you between tabs while it counts down. */
 .rbar{position:fixed;left:12px;right:12px;bottom:calc(84px + env(safe-area-inset-bottom));z-index:40;
   display:flex;align-items:center;gap:10px;padding:10px 12px;border-radius:100px;
-  background:var(--txt);color:var(--bg);box-shadow:var(--e2)}
+  background:var(--txt);color:var(--on-accent);box-shadow:var(--e2)}
 .rbar[hidden]{display:none}
 .rbar .rt{font-family:var(--mono);font-size:20px;font-weight:600;letter-spacing:-.5px;
   flex:0 0 62px;text-align:center}
 .rbar .rl{flex:1;min-width:0;font-size:12px;opacity:.78}
-.rbar button{min-height:36px;padding:0 13px;border-radius:100px;font-size:12px;font-weight:500;
+.rbar button{min-height:44px;padding:0 13px;border-radius:100px;font-size:12px;font-weight:500;
   color:inherit;border:1px solid rgba(255,255,255,.34);flex:0 0 auto}
 .rbar button:active{background:rgba(255,255,255,.18)}
 /* Rest is up. A held colour change, not a flash, so a glance from the rack
@@ -306,12 +310,12 @@ body.resting{padding-bottom:calc(146px + env(safe-area-inset-bottom))}
 .tset{background:var(--surface-2);border-radius:14px;padding:10px 8px;margin-top:6px}
 .tset .lbl{font-size:11px;font-weight:500;color:var(--txt-2);text-align:center}
 .tset .ctl{display:flex;align-items:center;justify-content:center;gap:14px;margin-top:6px}
-.tset .ctl button{width:38px;height:38px;flex:0 0 38px;border-radius:50%;background:var(--surface);
+.tset .ctl button{width:44px;height:44px;flex:0 0 44px;border-radius:50%;background:var(--surface);
   color:var(--blue);font-size:20px;line-height:1;box-shadow:var(--e1)}
 .tset .tv{font-family:var(--mono);font-size:26px;font-weight:500;letter-spacing:-1px;
   min-width:92px;text-align:center}
 .tpre{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:6px;margin:8px 0 12px}
-.tpre button{min-height:36px;border-radius:100px;border:1px solid var(--outline);background:var(--surface);
+.tpre button{min-height:44px;border-radius:100px;border:1px solid var(--outline);background:var(--surface);
   font-family:var(--mono);font-size:12px;color:var(--txt-2)}
 .tpre button.on{border-color:var(--blue);background:var(--blue-c);color:var(--blue);font-weight:600}
 .tnote{font-size:11.5px;line-height:1.5;color:var(--txt-3);margin:0}
@@ -493,8 +497,11 @@ body.resting{padding-bottom:calc(146px + env(safe-area-inset-bottom))}
 .sx,.erow .mv,.erow .rm,.alt-m .rm,.alt-m .act,.mini.ren{position:relative}
 .sx::after,.erow .mv::after,.erow .rm::after,.alt-m .rm::after,.alt-m .act::after,.mini.ren::after{
   content:"";position:absolute;inset:-5px}
-.sx::after{inset:-7px}
-.alt-m .rm::after,.alt-m .act::after,.mini.ren::after{inset:-6px}
+/* Insets count from inside the 1px border, so bordered controls take one
+   more pixel to reach 44. */
+.sx::after{inset:-8px}
+.alt-m .rm::after{inset:-6px}
+.alt-m .act::after,.mini.ren::after{inset:-7px}
 .xnag{background:var(--amber-c);color:var(--amber-on);border-radius:var(--r);padding:14px 16px;margin-bottom:14px}
 .xnag .xt b{display:block;font-size:14px;font-weight:600}
 .xnag .xt span{display:block;font-size:13px;margin-top:3px;line-height:1.45}
@@ -605,7 +612,8 @@ var WPALETTE = [
   {a:"var(--blue)",  c:"var(--blue-c)",  o:"var(--blue-on)"},
   {a:"var(--green)", c:"var(--green-c)", o:"var(--green-on)"},
   {a:"var(--red)",   c:"var(--red-c)",   o:"var(--red-on)"},
-  {a:"var(--amber)", c:"var(--amber-c)", o:"var(--amber-on)"}
+  /* amber-btn, not amber: the accent fills the Start button under white text. */
+  {a:"var(--amber-btn)", c:"var(--amber-c)", o:"var(--amber-on)"}
 ];
 function wtheme(code, instId){
   var rot = (instId && S.instances[instId] && S.instances[instId].rotation) || rotation();
@@ -2294,7 +2302,7 @@ function card(d, id, i){
        earned; these buttons are for saying what was actually lifted, and a
        stack reading 185 cannot be entered in tens. */
     + '<button onclick="bump(\''+id+'\',\'weight\',-'+GRID+')" aria-label="less weight">&minus;</button>'
-    + '<input type="text" inputmode="decimal" value="'+plateField(e, st)+'" placeholder="&mdash;" oninput="setv(\''+id+'\',\'weight\',this.value)">'
+    + '<input type="text" inputmode="decimal"'+(String(plateField(e, st)).length > 5 ? ' class="long"' : '')+' value="'+plateField(e, st)+'" placeholder="&mdash;" oninput="setv(\''+id+'\',\'weight\',this.value)">'
     + '<button onclick="bump(\''+id+'\',\'weight\','+GRID+')" aria-label="more weight">+</button>'
     + '</div><div class="unit">'+weightUnit(e, st.weight)+'</div></div>'
     + '<div class="st"><div class="lbl">Reps</div><div class="ctl">'
@@ -2953,7 +2961,7 @@ function finishSession(){
      out of habit could close a workout four exercises early. */
   var left = d.order.filter(function(id){ return slotsLogged(d, id) < slotSetsNeeded(d, id); }).length;
   if(left && !confirm("Save workout " + d.workout + " with " + left + " of " + d.order.length
-      + " exercise" + (d.order.length === 1 ? "" : "s") + " not logged?\n\nCancel to keep going.")) return;
+      + " exercise" + (d.order.length === 1 ? "" : "s") + " not finished?\n\nCancel to keep going.")) return;
   var sess = {date:d.date, workout:d.workout, cycle:d.cycle, sets:d.sets, instance:d.instance || S.active};
   if(d.bodyweight != null) sess.bodyweight = d.bodyweight;
   S.sessions.push(sess);
@@ -3608,13 +3616,22 @@ function confirmImport(d){
   var here = S.sessions.length, there = d.sessions.length;
   if(!here && !S.draft) return true;
   var hereLast = latestDate(S.sessions), thereLast = latestDate(d.sessions);
+  /* Month and day alone made a year-old backup read as current. */
+  var yrs = hereLast.slice(0, 4) !== thereLast.slice(0, 4);
+  function fd(x){ return fmtDate(x) + (yrs && x ? " " + x.slice(0, 4) : ""); }
+  /* Counted, not inferred from the latest date: a file can be as recent as
+     the phone and still be missing sessions the phone has. */
+  var inFile = {};
+  d.sessions.forEach(function(s){ if(s) inFile[s.date + "|" + s.workout] = 1; });
+  var lost = S.sessions.filter(function(s){ return !inFile[s.date + "|" + s.workout]; }).length;
   var msg = "Replace everything on this phone with this file?\n\n"
     + "On this phone: " + here + " session" + (here === 1 ? "" : "s")
-    + (hereLast ? ", latest " + fmtDate(hereLast) : "") + ".\n"
+    + (hereLast ? ", latest " + fd(hereLast) : "") + ".\n"
     + "In the file: " + there + " session" + (there === 1 ? "" : "s")
-    + (thereLast ? ", latest " + fmtDate(thereLast) : "") + ".";
-  if(hereLast && thereLast < hereLast)
-    msg += "\n\nThe file is older than this phone's log. Sessions after " + fmtDate(thereLast) + " will be lost.";
+    + (thereLast ? ", latest " + fd(thereLast) : "") + ".";
+  if(lost) msg += "\n\n" + (lost === here
+      ? "None of the sessions on this phone are in the file. All " + here + " will be lost."
+      : lost + " session" + (lost === 1 ? " on this phone is" : "s on this phone are") + " not in the file and will be lost.");
   if(S.draft) msg += "\n\nThe workout in progress will be lost too.";
   return confirm(msg);
 }
