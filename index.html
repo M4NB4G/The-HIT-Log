@@ -2423,6 +2423,10 @@ function viewWelcome(){
     + 'Pick whichever fits how often you can train &mdash; you can edit it, or switch, at any time. '
     + 'Switching never deletes anything you have logged.</p>'
     + '<p class="hint">New to lifting, or coming back after a long layoff? Start with the break-in at the bottom.</p>'
+    /* A new or wiped phone restores from a backup here, without first
+       creating a program it does not want. */
+    + '<button class="btn-o" onclick="document.getElementById(\'imp\').click()">Restore from a backup (Import JSON)</button>'
+    + '<input type="file" id="imp" accept="application/json" class="hide" onchange="importJSON(this)">'
     + '</section>'
     + templateGroups(null);
 }
@@ -3488,6 +3492,10 @@ function importJSON(input){
     try{
       var d = JSON.parse(r.result);
       if(!Array.isArray(d.sessions)) throw new Error("bad");
+      /* Import replaces the whole log, so an older backup picked by mistake
+         would silently drop every session logged since it was made. Ask
+         first whenever there is anything here to lose. */
+      if(!confirmImport(d)){ input.value = ""; return; }
       /* Only v2 payloads carry dates from the old UTC today() and need the
          one-time shift. A v3 export was already corrected, so carry the flag
          across - dropping it shifted every date back a day on the next load,
@@ -3515,6 +3523,23 @@ function importJSON(input){
     input.value = "";
   };
   r.readAsText(f);
+}
+function latestDate(list){
+  return (list || []).reduce(function(m, s){ return s && s.date > m ? s.date : m; }, "");
+}
+function confirmImport(d){
+  var here = S.sessions.length, there = d.sessions.length;
+  if(!here && !S.draft) return true;
+  var hereLast = latestDate(S.sessions), thereLast = latestDate(d.sessions);
+  var msg = "Replace everything on this phone with this file?\n\n"
+    + "On this phone: " + here + " session" + (here === 1 ? "" : "s")
+    + (hereLast ? ", latest " + fmtDate(hereLast) : "") + ".\n"
+    + "In the file: " + there + " session" + (there === 1 ? "" : "s")
+    + (thereLast ? ", latest " + fmtDate(thereLast) : "") + ".";
+  if(hereLast && thereLast < hereLast)
+    msg += "\n\nThe file is older than this phone's log. Sessions after " + fmtDate(thereLast) + " will be lost.";
+  if(S.draft) msg += "\n\nThe workout in progress will be lost too.";
+  return confirm(msg);
 }
 function wipe(){
   if(!confirm("Erase every logged session on this device? Export first if you want a copy.")) return;
