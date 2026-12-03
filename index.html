@@ -305,16 +305,20 @@ body.resting{padding-bottom:calc(146px + env(safe-area-inset-bottom))}
   justify-content:center;font-weight:700;font-size:16px}
 /* wl colors applied inline via wlStyle() */
 .sess .sd{flex:1}
-.sess .sd .dt{font-size:15px;font-weight:500}
-.sess .sd .mm{font-size:12px;color:var(--txt-2);margin-top:2px}
+/* Spans, so they need display:block to stack - inline they ran together
+   as "Dec 2Chest & Back". */
+.sess .sd .dt{display:block;font-size:15px;font-weight:500}
+.sess .sd .mm{display:block;font-size:12px;color:var(--txt-2);margin-top:2px}
 .sess .body{border-top:1px solid var(--outline-soft);padding:6px 16px 14px}
 .set{display:flex;align-items:baseline;gap:10px;padding:9px 0;border-bottom:1px solid var(--outline-soft);font-size:14px}
 .set:last-child{border-bottom:none}
 .set .sn{flex:1;min-width:0}
 .set .sv{font-family:var(--mono);font-size:13px;color:var(--txt-2);white-space:nowrap}
-.set .se{font-family:var(--mono);font-size:12px;color:var(--txt-3);width:46px;text-align:right}
+/* A minimum, not a fixed width: "partials" and "rest-pause" are wider than
+   46px and ran into the edit button. */
+.set .se{font-family:var(--mono);font-size:12px;color:var(--txt-3);min-width:46px;flex:0 0 auto;white-space:nowrap;text-align:right}
 /* Submaximal by prescription - a statement of fact, not a shortfall. */
-.set .se.sub{width:56px;font-size:11px;color:var(--blue)}
+.set .se.sub{min-width:56px;font-size:11px;color:var(--blue)}
 .set-note{font-size:12px;color:var(--txt-3);padding:0 0 9px;font-style:italic}
 /* Notes from earlier sessions of this exercise, on the log card. Collapsed
    by default so the card stays the same length until asked. */
