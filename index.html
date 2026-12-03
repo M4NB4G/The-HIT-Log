@@ -2999,6 +2999,13 @@ function move(c,i,dir){
   markEdited(); save(); render();
 }
 function removeEx(c,i){
+  /* The x sits beside the move arrows, so a slip would drop the slot - and
+     with it any takes-turns pairing and set scheme it carried. Logged sets
+     are never touched, but the slot itself has no undo. */
+  var it = prog()[c].list[i]; if(it === undefined) return;
+  if(!confirm("Remove " + slotLabel(it) + " from workout " + c + "?"
+    + (it && it.alt ? "\n\nIts takes-turns pairing goes with it." : "")
+    + "\n\nLogged sets are kept.")) return;
   prog()[c].list.splice(i,1);
   if(editSlot === i) editSlot = null; else if(editSlot > i) editSlot--;
   markEdited(); addTo = null; altPick = null; save(); toast("Removed"); render();
