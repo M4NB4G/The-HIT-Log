@@ -491,6 +491,10 @@ body.resting{padding-bottom:calc(146px + env(safe-area-inset-bottom))}
 .prtab th.r,.prtab td.r{padding-left:12px;white-space:nowrap}
 .prtab td.v{font-family:var(--mono);color:var(--txt-2);font-size:12px}
 .prtab td.e{font-family:var(--mono);font-weight:600;color:var(--blue)}
+/* Marks a record seeded from loaded baselines rather than a logged set. */
+.bl{display:inline-block;font-size:9.5px;font-weight:500;letter-spacing:.02em;color:var(--txt-2);
+  background:var(--surface-2);border:1px solid var(--outline);border-radius:100px;padding:0 6px;
+  vertical-align:1px;white-space:nowrap}
 
 .empty{text-align:center;padding:56px 22px;color:var(--txt-3)}
 .empty .big{width:64px;height:64px;margin:0 auto 16px;border-radius:20px;background:var(--surface-2);
@@ -1909,7 +1913,7 @@ function setTimerSecs(v){
 var tab = "today", open_ = null, pick = null, adding = false, editWO = null, addTo = null, newForm = false;
 /* Movement editor: null, "new", or the id being edited. libOpen shows the
    built-in list, which is long enough to hide until asked for. */
-var mvEdit = null, libOpen = false;
+var mvEdit = null, libOpen = false, recAll = false;
 /* Program editor: the slot expanded inside editWO, and - when the picker is
    choosing a movement for a slot that takes turns rather than adding a new
    slot - which slot and which member (j, -1 to add one). */
@@ -2383,30 +2387,43 @@ function histSetForm(si, xi, x){
 
 function viewRecords(){
   var A = allEx();
-  var rows = Object.keys(A).map(function(id){
+  /* Movements in the current program always show, record or not. */
+  var inProg = {};
+  var P = prog() || {};
+  Object.keys(P).forEach(function(c){ (P[c].list || []).forEach(function(it){ slotIds(it).forEach(function(x){ inProg[x] = 1; }); }); });
+  var all = Object.keys(A).map(function(id){
     var b = bestFor(id), t = targetFor(id);
     var since = b && b.date ? daysBetween(b.date, today()) : null;
-    return {e:A[id], b:b, t:t, since: isNaN(since) ? null : since};
+    return {id:id, e:A[id], b:b, t:t, since: isNaN(since) ? null : since};
   }).sort(function(a,b){ return (b.since === null ? -1 : b.since) - (a.since === null ? -1 : a.since); });
+  /* The library is mostly movements never done - rows of dashes that buried
+     the real records. They stay one tap away. */
+  var unused = all.filter(function(r){ return !r.b && !inProg[r.id]; });
+  var rows = recAll ? all : all.filter(function(r){ return r.b || inProg[r.id]; });
   return '<div class="panel"><h3>Records and next targets</h3>'
     /* The seeded-row note only applies once baselines have been loaded, which
        no longer happens by default. Do not explain a marker that is not there. */
     + '<p>Target comes from double progression: meet or beat the top of the rep range and the weight goes up one increment, reps reset to the bottom.'
     + (rows.some(function(r){ return r.b && r.b.seeded; })
-        ? ' Rows marked &middot; came from loaded baselines rather than a logged session.' : '')
+        ? ' Rows tagged <span class="bl">baseline</span> came from loaded baselines rather than a logged session.' : '')
     + '</p>'
     + '<table class="prtab"><tr><th>Movement</th><th class="r">Best set</th><th class="r">Next target</th><th class="r">Ago</th></tr>'
     + rows.map(function(r){
         /* A monospace space is a full character wide; thin ones keep the
            sign readable without doubling the width of every set. */
         var X = '&thinsp;&times;&thinsp;';
-        return '<tr><td class="n">'+esc(r.e.n)+(r.b && r.b.seeded ? ' <span style="color:var(--txt-3)">&middot;</span>' : '')+'</td>'
+        return '<tr><td class="n">'+esc(r.e.n)+(r.b && r.b.seeded ? ' <span class="bl">baseline</span>' : '')+'</td>'
           /* A plain bodyweight movement has no load to show, so its best and
              its target read in reps ("9 reps"), not "9 x 0" and a dash. */
           + '<td class="v r">'+(!r.b ? '&mdash;' : r.e.bw ? setText(r.e, r.b.reps, r.b.weight) : r.b.reps+X+r.b.weight)+'</td>'
           + '<td class="e r">'+(r.t.bwEx ? r.t.reps+' reps' : r.t.weight === null ? '&mdash;' : r.t.reps+X+r.t.weight)+'</td>'
           + '<td class="v r">'+(r.since === null ? '&mdash;' : r.since+'d')+'</td></tr>'; }).join("")
-    + '</table></div>';
+    + '</table>'
+    + (unused.length
+        ? '<button class="btn-o" style="margin-top:12px" onclick="recAll=!recAll;render()">'
+          + (recAll ? 'Hide' : 'Show')+' '+unused.length+' movement'+(unused.length === 1 ? '' : 's')+' with no record</button>'
+        : '')
+    + '</div>';
 }
 
 /* ============================================================ PROGRAM */
