@@ -2023,7 +2023,7 @@ function viewSession(d){
     + '<div class="focus">'+esc(focusOf(d.workout))+'</div>'
     + '<div class="meta">'+d.sets.length+' set'+(d.sets.length === 1 ? "" : "s")+' logged &middot; '+remaining+' to go</div></div></div>'
     + '<div style="display:flex;align-items:center;gap:8px;margin-top:12px"><span style="font-size:13px;color:var(--txt-2)">Bodyweight</span>'
-    + '<input type="text" inputmode="decimal" placeholder="lb" style="width:80px;min-height:38px;background:var(--surface-2);border:1px solid var(--outline);border-radius:10px;padding:0 10px;font-family:var(--mono);font-size:15px;color:var(--txt)" value="'+(d.bodyweight || '')+'" oninput="setBW(this.value)"></div>'
+    + '<input type="text" inputmode="decimal" placeholder="lb" style="width:80px;min-height:44px;background:var(--surface-2);border:1px solid var(--outline);border-radius:10px;padding:0 10px;font-family:var(--mono);font-size:15px;color:var(--txt)" value="'+(d.bodyweight || '')+'" oninput="setBW(this.value)"></div>'
     + '<button class="btn-start resume" onclick="finishSession()">'+(d.sets.length ? "Finish and save session" : "Cancel session")+'</button></section>'
     + cards
     + (adding
@@ -2897,6 +2897,11 @@ function startSession(code, cycle){
 function finishSession(){
   var d = S.draft; if(!d) return;
   if(!d.sets.length){ S.draft = null; save(); render(); return; }
+  /* The same button reads "Cancel session" until the first set, so a tap
+     out of habit could close a workout four exercises early. */
+  var left = d.order.filter(function(id){ return slotsLogged(d, id) < slotSetsNeeded(d, id); }).length;
+  if(left && !confirm("Save workout " + d.workout + " with " + left + " of " + d.order.length
+      + " exercise" + (d.order.length === 1 ? "" : "s") + " not logged?\n\nCancel to keep going.")) return;
   var sess = {date:d.date, workout:d.workout, cycle:d.cycle, sets:d.sets, instance:d.instance || S.active};
   if(d.bodyweight != null) sess.bodyweight = d.bodyweight;
   S.sessions.push(sess);
