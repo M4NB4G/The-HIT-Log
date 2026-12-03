@@ -1484,13 +1484,16 @@ function setsFor(id){
   S.sessions.forEach(function(s){ s.sets.forEach(function(x){ if(x.ex === id) out.push(Object.assign({}, x, {date:s.date})); }); });
   return out.sort(function(a,b){ return a.date < b.date ? -1 : 1; });
 }
-function lastFor(id){
-  var drafted = S.draft ? S.draft.sets.filter(function(x){ return x.ex === id; }) : [];
+/* savedOnly skips today's draft. The open log card wants that: today's sets
+   are already listed above it as "Set 1: ...", and its PR and target are
+   pre-session too, so a "Last" taken from the draft contradicted both. */
+function lastFor(id, savedOnly){
+  var drafted = S.draft && !savedOnly ? S.draft.sets.filter(function(x){ return x.ex === id; }) : [];
   if(drafted.length) return Object.assign({}, drafted[drafted.length-1], {date:S.draft.date});
   var a = setsFor(id); return a.length ? a[a.length-1] : null;
 }
-function lastKnown(id){
-  var l = lastFor(id);
+function lastKnown(id, savedOnly){
+  var l = lastFor(id, savedOnly);
   if(l) return {reps:l.reps, weight:l.weight, date:l.date, seeded:false};
   var b = S.baselines[id]; if(!b || !b.set) return null;
   var m = b.set.match(/(\d+)\s*x\s*([\d.]+)/i); if(!m) return null;
@@ -2125,7 +2128,8 @@ function card(d, id, i){
   var atTop = !plain && reps >= hi;
   var partners = altPartners(d.workout, id);
 
-  var sameLastPR = t && t.last && t.pr && t.last.reps === t.pr.reps && t.last.weight === t.pr.weight && t.last.date === t.pr.date;
+  var sl = t ? lastKnown(id, true) : null;
+  var sameLastPR = sl && t.pr && sl.reps === t.pr.reps && sl.weight === t.pr.weight && sl.date === t.pr.date;
 
   var cap, capCls = "";
   var pct = spec && spec.loadFactor ? Math.round(spec.loadFactor * 100) : null;
@@ -2162,8 +2166,8 @@ function card(d, id, i){
       + (t.pr.seeded ? 'archived ' : '')+fmtDate(t.pr.date)+'</span></div>';
   } else {
     infoLines = '<div class="lastline"><span>Last: <b>'
-      + (t.last ? setText(e, t.last.reps, t.last.weight) : '&mdash;')+'</b></span><span>'
-      + (t.last ? fmtDate(t.last.date) : '')+'</span></div>'
+      + (sl ? setText(e, sl.reps, sl.weight) : '&mdash;')+'</b></span><span>'
+      + (sl ? fmtDate(sl.date) : '')+'</span></div>'
       + '<div class="lastline"><span>PR: <b>'+setText(e, t.pr.reps, t.pr.weight)+'</b></span><span>'
       + (t.pr.seeded ? 'archived ' : '')+fmtDate(t.pr.date)+'</span></div>';
   }
