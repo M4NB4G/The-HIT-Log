@@ -18,13 +18,15 @@
   /* Google surface ramp */
   --bg:#F8F9FA; --surface:#FFFFFF; --surface-2:#F1F3F4; --surface-3:#E8EAED;
   --outline:#DADCE0; --outline-soft:#E8EAED;
-  --txt:#202124; --txt-2:#5F6368; --txt-3:#80868B;
+  /* txt-3 was #80868B, 3.3-3.7:1 on the surfaces - under the 4.5:1 minimum
+     for small text. #686D72 clears it on every light surface. */
+  --txt:#202124; --txt-2:#5F6368; --txt-3:#686D72;
 
   /* Google accents + tonal containers */
   --blue:#1967D2;  --blue-c:#E8F0FE;  --blue-on:#174EA6;
   --green:#188038; --green-c:#E6F4EA; --green-on:#0D652D;
   --red:#D93025;   --red-c:#FCE8E6;   --red-on:#A50E0E;
-  --amber:#E37400; --amber-btn:#B06000; --amber-c:#FEF7E0; --amber-on:#B06000;
+  --amber:#E37400; --amber-btn:#B06000; --amber-c:#FEF7E0; --amber-on:#9A5400;
 
   --accent:var(--blue); --accent-c:var(--blue-c); --accent-on:var(--blue-on);
 
@@ -94,7 +96,7 @@ input,select,textarea{font-family:inherit;font-size:inherit}
 .seg button .f{font-size:10px;line-height:1.2;color:var(--txt-3);text-align:center;max-width:100%;
   display:-webkit-box;-webkit-line-clamp:2;-webkit-box-orient:vertical;overflow:hidden;overflow-wrap:anywhere}
 .seg button[aria-pressed="true"]{background:var(--accent-c);color:var(--accent-on)}
-.seg button[aria-pressed="true"] .f{color:var(--accent-on);opacity:.8}
+.seg button[aria-pressed="true"] .f{color:var(--accent-on)}
 
 /* Session-clock readout under the hero. Reads the same way as the chips -
    inside the window is green - against the between-sessions window instead
@@ -143,7 +145,7 @@ input,select,textarea{font-family:inherit;font-size:inherit}
 .chead{display:flex;align-items:center;gap:14px;padding:14px 16px;width:100%;text-align:left;min-height:var(--tap)}
 .rtile{width:40px;height:40px;flex:0 0 40px;border-radius:10px;background:var(--surface-2);color:var(--txt-2);
   display:flex;align-items:center;justify-content:center;font-family:var(--mono);font-size:14px;font-weight:500}
-.card.open .rtile{background:var(--accent-c);color:var(--accent)}
+.card.open .rtile{background:var(--accent-c);color:var(--accent-on)}
 .card.done .rtile{background:var(--green-c);color:var(--green-on)}
 .card.part .rtile{background:var(--amber-c);color:var(--amber-on)}
 .cname{flex:1;min-width:0}
@@ -223,8 +225,8 @@ input,select,textarea{font-family:inherit;font-size:inherit}
 .ext .ctl input{width:56px;flex:0 0 56px;background:transparent;border:none;text-align:center;
   font-family:var(--mono);font-size:22px;font-weight:600;color:var(--amber-on);padding:0}
 .ext .ctl input:focus{outline:none}
-.ext .u{font-size:12px;color:var(--amber-on);opacity:.85}
-.ext .hint{font-size:11px;line-height:1.45;color:var(--amber-on);opacity:.8;margin-top:7px}
+.ext .u{font-size:12px;color:var(--amber-on)}
+.ext .hint{font-size:11px;line-height:1.45;color:var(--amber-on);margin-top:7px}
 
 .cap{font-size:12px;color:var(--txt-2);margin-top:8px;min-height:32px;line-height:1.4}
 .cap.good{color:var(--green-on)} .cap.top{color:var(--amber-on);font-weight:500}
@@ -613,7 +615,9 @@ function wtheme(code, instId){
 }
 function wlStyle(code, instId){
   var t = wtheme(code, instId);
-  return 'background:'+t.c+';color:'+t.a;
+  /* The on-container tone, not the accent itself: the accent on its own
+     container is about 4:1, short of 4.5 for the small letter tiles. */
+  return 'background:'+t.c+';color:'+t.o;
 }
 function setAccent(code){
   var t = wtheme(code), r = document.documentElement.style;
