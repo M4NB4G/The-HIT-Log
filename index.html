@@ -1230,7 +1230,23 @@ function load(){
   }
   return d;
 }
-function save(){ if(HAS_LS){ try{ localStorage.setItem(KEY, JSON.stringify(S)); }catch(e){} } else { mem = S; } }
+/* Returns whether the phone kept it. A refused write (storage full, or site
+   data blocked) used to vanish without a word while the screen said "saved";
+   now it raises SAVE_FAILED, shown on every tab until a later write is kept. */
+function save(){
+  if(!HAS_LS){ mem = S; return true; }
+  try{ localStorage.setItem(KEY, JSON.stringify(S)); SAVE_FAILED = false; return true; }
+  catch(e){ SAVE_FAILED = true; return false; }
+}
+var SAVE_FAILED = false;
+function saveNotice(){
+  if(!SAVE_FAILED) return "";
+  return '<div class="xnag"><div class="xt"><b>Not saved on this phone</b>'
+    + '<span>The phone refused the last change (storage full, or blocked for this site). Export a backup now, or free some space and try again.</span></div>'
+    + '<div class="mini-row"><button class="mini xgo" onclick="exportJSON()">Export JSON</button>'
+    + '<button class="mini" onclick="retrySave()">Try again</button></div></div>';
+}
+function retrySave(){ toast(save() ? "Saved" : "Still not saved"); render(); }
 let S = load();
 /* Once: bodyweight sets saved before e1 and volume counted bodyweight read 0
    for both. Re-derive them; PR flags and stored weights are not touched. */
@@ -2666,7 +2682,7 @@ function viewData(){
     + timerPanel
     + '<div class="panel"><h3>Storage</h3><p>'
     + (HAS_LS
-        ? 'Saved on this device. '+S.sessions.length+' session'+(S.sessions.length === 1 ? '' : 's')+', '+nSets+' sets. Nothing leaves your phone.'
+        ? (SAVE_FAILED ? '<strong style="color:var(--amber-on)">The last change was not saved.</strong> ' : 'Saved on this device. ')+S.sessions.length+' session'+(S.sessions.length === 1 ? '' : 's')+', '+nSets+' sets. Nothing leaves your phone.'
           + ' <span id="lastExp">'+exportText()+'</span>'
         : '<strong style="color:var(--amber-on)">Preview mode - nothing persists.</strong> Deploy this file to a real URL and localStorage takes over.')
     + '</p>'
@@ -2970,7 +2986,15 @@ function finishSession(){
   if(d.bodyweight != null) sess.bodyweight = d.bodyweight;
   S.sessions.push(sess);
   S.sessions.sort(function(a,b){ return a.date < b.date ? -1 : 1; });
-  S.draft = null; save(); toast("Session saved"); tab = "history"; render();
+  S.draft = null;
+  if(!save()){
+    /* The phone refused it: the workout stays open as it was, so nothing on
+       screen is lost and Export (which carries the open workout) can keep it. */
+    S.sessions.splice(S.sessions.indexOf(sess), 1);
+    S.draft = d;
+    toast("Not saved - workout kept open"); render(); return;
+  }
+  toast("Session saved"); tab = "history"; render();
 }
 /* Remove one saved session. A workout finished by accident used to be
    permanent short of erasing everything, and it goes on skewing the PRs and
@@ -3605,9 +3629,12 @@ function importJSON(input){
       /* Normalised before it replaces anything, so a file that fails here
          leaves the current log exactly as it was. */
       normalizeData(nd);
+      var before = S;
       S = nd;
       deriveBodyweight();
-      save(); toast("Imported "+d.sessions.length+" sessions"); render();
+      /* Not kept means not imported: the log stays as it was, here and on the phone. */
+      if(!save()){ S = before; toast("Not imported - the phone refused to save it"); render(); input.value = ""; return; }
+      toast("Imported "+d.sessions.length+" sessions"); render();
     }catch(e){ toast("That is not a HIT Log export"); }
     input.value = "";
   };
@@ -3685,8 +3712,8 @@ function render(){
   if(nav) nav.classList.remove("hide");
   var activeCode = S.draft ? S.draft.workout : (pick || nextWorkout().code);
   if(tab !== "today") setAccent(activeCode);
-  document.getElementById("view").innerHTML =
-    tab === "today" ? viewToday() : tab === "history" ? viewHistory() : tab === "records" ? viewRecords() : viewData();
+  document.getElementById("view").innerHTML = saveNotice() +
+    (tab === "today" ? viewToday() : tab === "history" ? viewHistory() : tab === "records" ? viewRecords() : viewData());
   document.getElementById("topMarkLetter").textContent = activeCode;
   document.getElementById("topSub").textContent = S.draft ? (S.draft.workout + " in progress") : ("next: " + nextWorkout().code);
   var btns = document.querySelectorAll(".nav button");
